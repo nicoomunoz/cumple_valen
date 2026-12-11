@@ -2,7 +2,7 @@
 <html lang="es-AR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Para VALENTINA</title>
 <meta name="claude:search" content="Página romántica de cumpleaños para celular. Primero se adivina un código de cuatro números en un teclado; al acertar se abre una página que se desliza hacia abajo con mensajes, fotos tipo polaroid, música de fondo y la sorpresa de una escapada a una cabaña en la montaña, con cuenta regresiva. Ambientada en una noche estrellada entre montañas, en tonos vino, rosa y luz cálida.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,7 +17,8 @@ LAYOUT: una columna angosta, pantallas completas que se suceden al deslizar.
 */
 :root{color-scheme:dark;--bg:#22101b;--bg2:#3a1a2c;--ink:#fbeef0;--soft:#e6c3cc;--rose:#f2a7b8;--glow:#ffd49a;--line:rgba(255,255,255,.14)}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;touch-action:manipulation}
+button,a{touch-action:manipulation}
 html.snap{scroll-snap-type:y mandatory}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Karla,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,.serif{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1.05;text-wrap:balance;margin:0}
@@ -127,7 +128,7 @@ p{margin:0}
 .rb:focus-visible,#noteClose:focus-visible,#cabin:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
 .yes{font:italic 500 26px "Cormorant Garamond",serif;color:var(--glow)}
 .psst{font-size:14px!important;color:var(--soft);opacity:.8}
-#cabin{position:fixed;z-index:4;left:47vw;width:14vw;min-width:44px;bottom:0;height:max(44px,calc(100vw * .1));border:0;background:transparent;padding:0;cursor:pointer;display:none}
+#cabin{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:fixed;z-index:4;left:47vw;width:14vw;min-width:44px;bottom:0;height:max(44px,calc(100vw * .1));border:0;background:transparent;padding:0;cursor:pointer;display:none}
 #cabin.show{display:block}
 #note{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:24px;background:rgba(20,8,15,.6);backdrop-filter:blur(3px)}
 #note[hidden]{display:none}
@@ -384,10 +385,12 @@ document.querySelectorAll(".rb").forEach(b => b.addEventListener("click", () => 
 // notita secreta
 const cabin = $("#cabin"), note = $("#note");
 let taps = 0, tapT;
-cabin.addEventListener("click", () => {
+const tapCabin = () => {
   taps++; clearTimeout(tapT); tapT = setTimeout(() => taps = 0, 2500);
   if (taps >= 5) { taps = 0; $("#noteText").textContent = SECRET_NOTE; note.hidden = false; burst(); $("#noteClose").focus(); }
-});
+};
+cabin.addEventListener("touchend", e => { e.preventDefault(); tapCabin(); }, {passive:false});
+cabin.addEventListener("click", tapCabin);
 $("#noteClose").addEventListener("click", () => note.hidden = true);
 note.addEventListener("click", e => { if (e.target === note) note.hidden = true; });
 
