@@ -431,7 +431,7 @@ const tapCabin = () => {
 cabin.addEventListener("touchend", e => { e.preventDefault(); tapCabin(); }, {passive:false});
 cabin.addEventListener("click", tapCabin);
 let prize = null;
-try { prize = localStorage.getItem("premio"); } catch(e) {}
+try { localStorage.removeItem("premio"); } catch(e) {}
 function showVoucher() {
   $("#noteText").textContent = "¡Elegiste " + prize.toLowerCase() + "!";
   $("#noteChoice").hidden = true;
@@ -451,7 +451,6 @@ function openNote() {
 $("#noteChoice").addEventListener("click", e => {
   const b = e.target.closest(".pick"); if (!b) return;
   prize = b.dataset.p;
-  try { localStorage.setItem("premio", prize); } catch(e) {}
   showVoucher(); burst(); setTimeout(burst, 400);
 });
 $("#noteClose").addEventListener("click", () => note.hidden = true);
@@ -535,4 +534,5 @@ btn.addEventListener("click", () => {
 </script>
 </body>
 </html>
+
 
