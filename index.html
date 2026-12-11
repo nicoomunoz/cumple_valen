@@ -119,6 +119,7 @@ p{margin:0}
 /* extras */
 .sec .big.long{font-size:clamp(20px,5.4vw,24px);line-height:1.3;max-width:32ch}
 .sec.tall{padding-bottom:14vh;gap:14px}
+#sagi-sec{padding-top:29vh;padding-bottom:6vh;align-content:start}
 .sec .quote{font:italic 500 clamp(21px,5.6vw,25px)/1.25 "Cormorant Garamond",serif;color:var(--ink);max-width:30ch}
 .gold{font-style:inherit;color:var(--glow);text-shadow:0 0 14px rgba(255,212,154,.45)}
 .sec .wide{font-size:16px;line-height:1.55;max-width:36ch}
@@ -126,7 +127,7 @@ p{margin:0}
 .stamp small{display:block;font:600 10px Karla,sans-serif;letter-spacing:.02em;margin-top:2px}
 .ticket.in .stamp{animation:stamp .45s 1.3s cubic-bezier(.3,1.6,.6,1) forwards}
 @keyframes stamp{from{opacity:0;transform:rotate(-12deg) scale(3)}to{opacity:.9;transform:rotate(-12deg) scale(1)}}
-#sagi{position:fixed;left:0;right:0;top:2vh;width:100%;height:46vh;z-index:1;pointer-events:none;opacity:0;transition:opacity 1.2s}
+#sagi{position:fixed;left:0;right:0;top:3vh;width:100%;height:25vh;z-index:1;pointer-events:none;opacity:0;transition:opacity 1.2s}
 #sagi.on{opacity:1}
 #sagi line{stroke:var(--glow);stroke-width:.8;stroke-opacity:.7;stroke-dasharray:var(--l);stroke-dashoffset:var(--l)}
 #sagi.on line{animation:draw 1s ease forwards}
@@ -426,15 +427,16 @@ let gt; gal.addEventListener("scroll", () => { clearTimeout(gt); gt = setTimeout
 drawDots();
 
 // sello, sagitario y estrella fugaz
-// Sagitario "la tetera", con posiciones reales (Kaus Australis, Alnasl, Kaus Media, Ascella, Phi, Kaus Borealis, Nunki, Tau)
-const SAGI = [[242,195],[305,133],[253,124],[242,195],[110,125],[168,79],[253,124],[229,55],[168,79],[135,68],[95,90],[110,125]];
+// Sagitario, copiado de la imagen de referencia: estrellas y sus uniones
+const SAGI_PTS = {A:[63,85],B:[125,69],C:[183,104],D:[211,100],E:[187,132],F:[228,117],G:[266,112],H:[313,85],I:[266,157],J:[293,176],K:[337,171],L:[245,196],M:[247,225],N:[204,60],O:[195,44],P:[175,8],Q:[219,54],R:[63,223],S:[121,221],T:[114,256]};
+const SAGI_LINES = ["AB", "BC", "CD", "CE", "EF", "DF", "FG", "GH", "GI", "IJ", "JK", "IL", "LM", "DN", "NO", "OP", "NQ", "AR", "RS", "RT"];
 const sg = $("#sagi");
 let sgv = "";
-for (let i = 0; i < SAGI.length - 1; i++) {
-  const [x1,y1] = SAGI[i], [x2,y2] = SAGI[i+1], l = Math.hypot(x2-x1, y2-y1).toFixed(1);
-  sgv += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="--l:${l};animation-delay:${(.4 + i*.12).toFixed(2)}s"/>`;
-}
-[...new Set(SAGI.map(p => p.join(",")))].forEach((p,i) => { const [x,y] = p.split(","); sgv += `<circle cx="${x}" cy="${y}" r="${i % 3 ? 1.8 : 2.6}"/>`; });
+SAGI_LINES.forEach((ab, i) => {
+  const [x1,y1] = SAGI_PTS[ab[0]], [x2,y2] = SAGI_PTS[ab[1]], l = Math.hypot(x2-x1, y2-y1).toFixed(1);
+  sgv += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="--l:${l};animation-delay:${(.4 + i*.1).toFixed(2)}s"/>`;
+});
+Object.values(SAGI_PTS).forEach(([x,y], i) => { sgv += `<circle cx="${x}" cy="${y}" r="${i % 3 ? 2.2 : 3}"/>`; });
 sg.innerHTML = sgv;
 const shoot = $("#shoot");
 const sio = new IntersectionObserver(es => es.forEach(e => {
