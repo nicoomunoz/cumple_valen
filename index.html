@@ -18,6 +18,7 @@ LAYOUT: una columna angosta, pantallas completas que se suceden al deslizar.
 :root{color-scheme:dark;--bg:#22101b;--bg2:#3a1a2c;--ink:#fbeef0;--soft:#e6c3cc;--rose:#f2a7b8;--glow:#ffd49a;--line:rgba(255,255,255,.14)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+html.snap{scroll-snap-type:y mandatory}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Karla,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,.serif{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1.05;text-wrap:balance;margin:0}
 h1{font-size:clamp(40px,11vw,56px);font-style:italic}
@@ -54,7 +55,7 @@ p{margin:0}
 /* story */
 #story{position:relative;z-index:2;display:none}
 #story.open{display:block}
-.sec{min-height:100svh;display:grid;align-content:center;justify-items:center;text-align:center;gap:18px;padding:72px 26px 34vh;max-width:520px;margin:0 auto}
+.sec{min-height:100svh;display:grid;align-content:center;justify-items:center;text-align:center;gap:18px;padding:40px 26px 24vh;max-width:520px;margin:0 auto;scroll-snap-align:start;scroll-snap-stop:always}
 .sec p{font-size:18px;color:var(--soft);max-width:30ch}
 .sec .big{font-size:clamp(24px,6.5vw,30px);color:var(--ink);font-family:"Cormorant Garamond",serif;line-height:1.25}
 .reveal{opacity:0;transform:translateY(26px);transition:opacity 1.1s ease,transform 1.1s ease}
@@ -67,7 +68,7 @@ p{margin:0}
 .pol .ph{aspect-ratio:4/5;background:linear-gradient(160deg,#f3c1cc,#b87292 55%,#5b2a46);display:grid;place-items:center;color:#fff;font-size:15px;overflow:hidden}
 .pol .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .pol figcaption{position:absolute;left:0;right:0;bottom:10px;color:#4a2638;font:italic 500 21px "Cormorant Garamond",serif}
-.photos{display:grid;gap:30px;justify-items:center}
+.pol .ph.empty{font-size:15px}
 
 /* ticket */
 .ticket{width:min(360px,100%);background:linear-gradient(180deg,#fff6ee,#fbe4e4);color:#3b1a2c;border-radius:18px;padding:26px 22px;box-shadow:0 22px 60px rgba(0,0,0,.5);position:relative;text-align:left;display:grid;gap:16px}
@@ -137,9 +138,7 @@ p{margin:0}
   <p class="big reveal">Otro cumple juntos y me alegra compartirlo con vos. Sos una persona increible y te mereces muchas cosas lindas en la vida</p>
  </section>
 
- <section class="sec">
-  <div class="photos" id="photos"></div>
- </section>
+ <div id="photos" style="display:contents"></div>
 
  <section class="sec">
   <p class="big reveal">Gracias por tantos recuerdos, por siempre estar, por enseñarme mucho y por bancarme sobretodo</p>
@@ -193,11 +192,15 @@ p{margin:0}
 /* ======== EDITÁ ACÁ ======== */
 const PIN = "1501";            // código de 4 números
 const HINTS = ["Pista: una fecha que es solo nuestra.", "Pista: pensá en enero…", "Pista: es el día que nos vamos (DDMM)."];
-const PHOTOS = [               // src: foto en la carpeta fotos (ej. "fotos/foto1.jpg"); vacío = marco de ejemplo
-  {src:"", cap:"Nuestra primera foto"},
-  {src:"", cap:"Mi lugar favorito"},
+// Fotos: subí a la carpeta "fotos" archivos llamados foto1.jpg, foto2.jpg, foto3.jpg...
+// Acá cambiás el texto que va debajo de cada una. Para sumar otra, copiá una línea.
+const PHOTOS = [
+  {src:"fotos/foto1.jpg", cap:"Nuestra primera foto"},
+  {src:"fotos/foto2.jpg", cap:"Mi lugar favorito"},
 ];
-const SONG = "";               // ej. "cancion.mp3"; vacío = melodía de cajita musical
+// Música: subí la canción al lado de index.html con el nombre cancion.mp3
+// Si no está, suena una melodía de cajita musical.
+const SONG = "cancion.mp3";
 const TRIP = new Date(2027,0,15,10,0,0);
 /* =========================== */
 
@@ -244,6 +247,7 @@ function unlock() {
   burst();
   $("#lock").classList.add("gone");
   $("#story").classList.add("open");
+  document.documentElement.classList.add("snap");
   $("#music").classList.add("show");
   window.scrollTo(0,0);
   setTimeout(() => $("#lock").remove(), 1000);
@@ -264,7 +268,8 @@ function burst() {
 }
 
 // photos
-$("#photos").innerHTML = PHOTOS.map(p => `<figure class="pol reveal"><div class="ph">${p.src ? `<img src="${esc(p.src)}" alt="${esc(p.cap)}">` : "Acá va una foto"}</div><figcaption>${esc(p.cap)}</figcaption></figure>`).join("");
+$("#photos").innerHTML = PHOTOS.map(p => `<section class="sec"><figure class="pol reveal" style="margin:0"><div class="ph"><img src="${esc(p.src)}" alt="${esc(p.cap)}"></div><figcaption>${esc(p.cap)}</figcaption></figure></section>`).join("");
+document.querySelectorAll(".pol img").forEach(img => img.addEventListener("error", () => { img.parentNode.classList.add("empty"); img.parentNode.textContent = "Acá va una foto"; }));
 
 // reveal on scroll
 function observe() {
@@ -298,8 +303,18 @@ function loopBox() {
   notes.forEach(ch => { [0,1,2,3,2,1].forEach((n,i) => boxNote(ch[n], t + i*.32)); t += 6*.32; });
   timer = setTimeout(loopBox, notes.length*6*320 - 60);
 }
+let useSong = !!SONG;
 function startMusic() {
-  if (SONG) { song.src = SONG; song.play().then(()=>playing=true).catch(()=>{}); playing = true; return; }
+  try { ctx = ctx || new (window.AudioContext||window.webkitAudioContext)(); ctx.resume(); } catch(e) {}
+  if (useSong) {
+    song.src = SONG; playing = true;
+    song.play().catch(() => { if (useSong && (song.error || song.networkState === 3)) { useSong = false; startBox(); } });
+    song.addEventListener("error", () => { if (useSong) { useSong = false; startBox(); } }, {once:true});
+    return;
+  }
+  startBox();
+}
+function startBox() {
   try {
     ctx = ctx || new (window.AudioContext||window.webkitAudioContext)();
     master = master || ctx.createGain(); master.gain.value = .6; master.connect(ctx.destination);
@@ -307,14 +322,15 @@ function startMusic() {
   } catch(e) {}
 }
 function stopMusic() {
-  if (SONG) song.pause(); else { clearTimeout(timer); if (ctx) ctx.suspend(); }
+  if (useSong) song.pause(); else { clearTimeout(timer); if (ctx) ctx.suspend(); }
   playing = false;
 }
 btn.addEventListener("click", () => {
   if (playing) { stopMusic(); btn.setAttribute("aria-label","Poner música"); btn.style.opacity=.55; }
-  else { if (SONG) { song.play().catch(()=>{}); playing = true; } else { ctx.resume(); loopBox(); playing = true; } btn.setAttribute("aria-label","Pausar música"); btn.style.opacity=1; }
+  else { if (useSong) { song.play().catch(()=>{}); playing = true; } else if (ctx) { ctx.resume(); loopBox(); playing = true; } else startBox(); btn.setAttribute("aria-label","Pausar música"); btn.style.opacity=1; }
 });
 }
 </script>
 </body>
 </html>
+
