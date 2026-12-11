@@ -94,7 +94,21 @@ p{margin:0}
 .count b{display:block;font:600 34px "Cormorant Garamond",serif;color:var(--glow);font-variant-numeric:tabular-nums}
 .count small{font-size:13px;color:var(--soft)}
 .pack{list-style:none;padding:0;margin:0;display:grid;gap:10px;text-align:left;width:min(320px,100%)}
-.pack li{padding:12px 16px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--ink);font-size:16px}
+.pack li{padding:0;border:0}
+.pack button{width:100%;display:flex;align-items:center;gap:12px;min-height:44px;padding:9px 14px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--ink);font:16px/1.3 Karla,sans-serif;text-align:left;cursor:pointer;touch-action:manipulation;transition:background .2s,border-color .2s}
+.pack button::before{content:"";flex:none;width:20px;height:20px;border-radius:6px;border:1.5px solid var(--rose);transition:background .2s}
+.pack button[aria-pressed=true]{background:rgba(242,167,184,.16);border-color:rgba(242,167,184,.5)}
+.pack button[aria-pressed=true]::before{background:var(--rose) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3L15 6.5' fill='none' stroke='%2322101b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.pack button:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.packhint{font-size:14px!important;margin-top:-8px}
+.bag{display:grid;justify-items:center;gap:2px}
+.bag svg{width:86px;height:auto;overflow:visible}
+.bag .lid{transform-box:fill-box;transform-origin:100% 100%;transform:rotate(38deg) translate(4px,-6px);transition:transform .7s cubic-bezier(.5,1.6,.5,1)}
+.bag.done .lid{transform:none}
+.bag.done svg{animation:hop .6s .6s ease}
+@keyframes hop{40%{transform:translateY(-10px)}70%{transform:translateY(0)}85%{transform:translateY(-3px)}}
+.bagmsg{font-size:14px!important;color:var(--soft)}
+.bag.done .bagmsg{font:italic 500 26px "Cormorant Garamond",serif!important;color:var(--glow)}
 .sign{font:italic 500 30px "Cormorant Garamond",serif;color:var(--rose)}
 #music{position:fixed;z-index:6;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:rgba(34,16,27,.75);backdrop-filter:blur(6px);color:var(--ink);display:none;place-items:center;cursor:pointer}
 #music.show{display:grid}
@@ -232,9 +246,10 @@ p{margin:0}
   <p class="reveal">para una escapadita de las que nos gustan, una experiencia mas para vivir y descansar rodeados de PAZ</p>
  </section>
 
- <section class="sec">
+ <section class="sec tall">
   <h2 class="reveal">Lo que tenés que llevar</h2>
-  <ul class="pack reveal">
+  <p class="packhint reveal">Tocá cada cosa a medida que la guardás</p>
+  <ul class="pack reveal" id="pack">
    <li>Abrigo que se puede poner fresquito de noche</li>
    <li>Ropa comoda por si pinta un trekking</li>
    <li>Malla, si o si!</li>
@@ -242,6 +257,16 @@ p{margin:0}
    <li>Sed para mucho vinito</li>
    <li>Y por supuesto, ganas de aguantarme!</li>
   </ul>
+  <div class="bag reveal" id="bag" aria-live="polite">
+   <svg viewBox="0 0 120 100" aria-hidden="true">
+    <rect x="46" y="22" width="28" height="12" rx="5" fill="none" stroke="#c98aa0" stroke-width="4"/>
+    <rect x="14" y="36" width="92" height="56" rx="10" fill="#a3415f"/>
+    <rect x="14" y="58" width="92" height="5" fill="#7d2e48"/>
+    <rect x="30" y="36" width="6" height="56" fill="#c45e7d"/><rect x="84" y="36" width="6" height="56" fill="#c45e7d"/>
+    <g class="lid"><rect x="14" y="30" width="92" height="12" rx="6" fill="#c45e7d"/></g>
+   </svg>
+   <p class="bagmsg" id="bagmsg"><span id="bagn">0</span> de <span id="bagt">0</span> guardadas</p>
+  </div>
  </section>
 
  <section class="sec">
@@ -431,6 +456,22 @@ $("#noteChoice").addEventListener("click", e => {
 });
 $("#noteClose").addEventListener("click", () => note.hidden = true);
 note.addEventListener("click", e => { if (e.target === note) note.hidden = true; });
+
+// valija
+const pack = $("#pack"), bag = $("#bag");
+pack.querySelectorAll("li").forEach(li => { const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed","false"); b.textContent = li.textContent.trim(); li.textContent = ""; li.appendChild(b); });
+const packBtns = [...pack.querySelectorAll("button")];
+$("#bagt").textContent = packBtns.length;
+const bagMsg = $("#bagmsg"), bagMsgHTML = bagMsg.innerHTML;
+pack.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true");
+  const n = packBtns.filter(x => x.getAttribute("aria-pressed") === "true").length;
+  const all = n === packBtns.length, was = bag.classList.contains("done");
+  bag.classList.toggle("done", all);
+  if (all) { bagMsg.textContent = "¡Lista para viajar!"; if (!was) setTimeout(burst, 700); }
+  else { bagMsg.innerHTML = bagMsgHTML; $("#bagn").textContent = n; $("#bagt").textContent = packBtns.length; }
+});
 
 // reveal on scroll
 function observe() {
