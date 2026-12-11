@@ -136,6 +136,15 @@ p{margin:0}
 #note .paper p{font:italic 500 22px/1.3 "Cormorant Garamond",serif;margin:0}
 #note .nsign{text-align:right;color:#a3415f}
 #noteClose{justify-self:center;min-height:44px;padding:0 22px;border-radius:999px;border:1px solid #d8b0bf;background:#fff;color:#3b1a2c;font:600 15px Karla,sans-serif;cursor:pointer}
+.choice{display:flex;gap:12px;justify-content:center}
+.pick{min-width:118px;min-height:48px;border-radius:999px;border:1.5px solid #a3415f;background:#fbe4e4;color:#3b1a2c;font:600 17px Karla,sans-serif;cursor:pointer;touch-action:manipulation}
+.pick:active{background:#f2c3cf}
+#voucher{position:relative;border:2px dashed #a3415f;border-radius:12px;padding:16px 14px;text-align:center;background:linear-gradient(180deg,#fff6ee,#fbe4e4);display:grid;gap:6px;animation:pop .4s ease}
+#voucher .vh{color:#d0587a;letter-spacing:.4em;font-size:14px}
+#voucher .vt{font:700 22px/1.15 Karla,sans-serif;color:#a3415f;letter-spacing:.03em}
+#voucher .vs{font:italic 500 20px "Cormorant Garamond",serif}
+#voucher .vcut{border-top:2px dashed #e2b9c6;margin:4px -6px}
+#voucher .vf{font:600 13px Karla,sans-serif;color:#8a5a6e}
 @keyframes pop{from{opacity:0;transform:rotate(-1.5deg) scale(.85)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}.stamp{opacity:.9}#sagi line{stroke-dashoffset:0}}
 </style>
@@ -249,7 +258,7 @@ p{margin:0}
 <div id="shoot" aria-hidden="true"></div>
 <button type="button" id="cabin" aria-label="Cabañita"></button>
 <div id="note" role="dialog" aria-modal="true" aria-label="Notita secreta" hidden>
- <div class="paper"><p id="noteText"></p><p class="nsign">Nico</p><button type="button" id="noteClose">Cerrar</button></div>
+ <div class="paper"><p id="noteText"></p><div class="choice" id="noteChoice"></div><div id="voucher" hidden></div><p class="nsign">Nico</p><button type="button" id="noteClose">Cerrar</button></div>
 </div>
 
 <button id="music" aria-label="Pausar música"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
@@ -270,8 +279,13 @@ const SONG = "cancion.mp3";
 const TRIP = new Date(2027,0,15,15,0,0);   // salida: 15/01 a las 15hs
 // Lo que aparece cuando toca "Sí" u "Obvio" al final
 const ACCEPT_MSG = "Tampoco tenias otra opcion!!! Nos vemos el 15 a las 15. Te amooo";
-// Notita secreta: aparece si toca 5 veces la cabañita de abajo. CAMBIALA POR LA TUYA
-const SECRET_NOTE = "Encontraste la notita secreta! Sos la persona más curiosa que conozco, y por eso te amo. Este viaje es solo el primero de muchos.";
+// Notita secreta: aparece si toca 5 veces la cabañita de abajo
+const SECRET_NOTE = "¡Encontraste la notita! El regalito incluye un extra a elegir:";
+const PRIZES = ["Merienda", "Cena"];                  // opciones del premio
+const VOUCHER_TITLE = { Merienda: "VALE POR UNA MERIENDA", Cena: "VALE POR UNA CENA" };
+const VALE_FECHA = "el domingo 17/01";            // cuándo se canjea
+const VOUCHER_SUB = "Canjeable con Nico para " + VALE_FECHA;
+const VOUCHER_FOOT = "Sacá captura y reclamá tu premio";
 /* =========================== */
 
 const $ = s => document.querySelector(s);
@@ -387,10 +401,34 @@ const cabin = $("#cabin"), note = $("#note");
 let taps = 0, tapT;
 const tapCabin = () => {
   taps++; clearTimeout(tapT); tapT = setTimeout(() => taps = 0, 2500);
-  if (taps >= 5) { taps = 0; $("#noteText").textContent = SECRET_NOTE; note.hidden = false; burst(); $("#noteClose").focus(); }
+  if (taps >= 5) { taps = 0; openNote(); }
 };
 cabin.addEventListener("touchend", e => { e.preventDefault(); tapCabin(); }, {passive:false});
 cabin.addEventListener("click", tapCabin);
+let prize = null;
+try { prize = localStorage.getItem("premio"); } catch(e) {}
+function showVoucher() {
+  $("#noteText").textContent = "¡Elegiste " + prize.toLowerCase() + "!";
+  $("#noteChoice").hidden = true;
+  const v = $("#voucher");
+  v.innerHTML = `<div class="vh">♥ ♥ ♥</div><div class="vt">${esc(VOUCHER_TITLE[prize] || ("VALE POR " + prize.toUpperCase()))}</div><div class="vs">${esc(VOUCHER_SUB)}</div><div class="vcut"></div><div class="vf">${esc(VOUCHER_FOOT)}</div>`;
+  v.hidden = false;
+}
+function openNote() {
+  if (prize) showVoucher();
+  else {
+    $("#noteText").textContent = SECRET_NOTE;
+    $("#noteChoice").innerHTML = PRIZES.map(p => `<button type="button" class="pick" data-p="${esc(p)}">${esc(p)}</button>`).join("");
+    $("#noteChoice").hidden = false; $("#voucher").hidden = true;
+  }
+  note.hidden = false; burst(); $("#noteClose").focus();
+}
+$("#noteChoice").addEventListener("click", e => {
+  const b = e.target.closest(".pick"); if (!b) return;
+  prize = b.dataset.p;
+  try { localStorage.setItem("premio", prize); } catch(e) {}
+  showVoucher(); burst(); setTimeout(burst, 400);
+});
 $("#noteClose").addEventListener("click", () => note.hidden = true);
 note.addEventListener("click", e => { if (e.target === note) note.hidden = true; });
 
