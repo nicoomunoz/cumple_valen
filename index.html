@@ -426,7 +426,8 @@ let gt; gal.addEventListener("scroll", () => { clearTimeout(gt); gt = setTimeout
 drawDots();
 
 // sello, sagitario y estrella fugaz
-const SAGI = [[150,120],[175,95],[205,100],[200,135],[170,145],[150,120],[125,105],[205,100],[230,70],[262,62],[230,70],[240,110],[200,135],[215,175],[170,145],[140,180]];
+// Sagitario "la tetera", con posiciones reales (Kaus Australis, Alnasl, Kaus Media, Ascella, Phi, Kaus Borealis, Nunki, Tau)
+const SAGI = [[242,195],[305,133],[253,124],[242,195],[110,125],[168,79],[253,124],[229,55],[168,79],[135,68],[95,90],[110,125]];
 const sg = $("#sagi");
 let sgv = "";
 for (let i = 0; i < SAGI.length - 1; i++) {
@@ -589,6 +590,7 @@ btn.addEventListener("click", () => {
 </script>
 </body>
 </html>
+
 
 
 
