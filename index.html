@@ -154,6 +154,11 @@ p{margin:0}
 .ticket.in{animation:thump .5s 4.75s ease}
 @keyframes thump{40%{transform:scale(1.02)}}
 @keyframes stamp{from{opacity:0;transform:rotate(-12deg) scale(3)}to{opacity:.9;transform:rotate(-12deg) scale(1)}}
+#nameSky{position:fixed;left:0;right:0;top:3vh;width:100%;height:40vh;z-index:1;pointer-events:none}
+#nameSky circle{fill:#fff8e6;opacity:0;transform:translate(var(--x),var(--y));transition:transform 2.2s cubic-bezier(.2,.7,.2,1),opacity 1.2s ease}
+#nameSky.on circle{opacity:1;transform:none}
+#nameSky.on.off circle{opacity:0;transform:translate(var(--x),var(--y));transition-duration:2.4s,2s}
+#nameSky.on circle:nth-child(3n){animation:tw 1.6s ease-in-out 2.4s infinite alternate}
 #sagi{position:fixed;left:0;right:0;top:3vh;width:100%;height:25vh;z-index:1;pointer-events:none;opacity:0;transition:opacity 1.2s}
 #sagi.on{opacity:1}
 #sagi line{stroke:var(--glow);stroke-width:.8;stroke-opacity:.7;stroke-dasharray:var(--l);stroke-dashoffset:var(--l)}
@@ -171,7 +176,7 @@ p{margin:0}
 .rb:focus-visible,#noteClose:focus-visible,#cabin:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
 .yes{font:italic 500 26px "Cormorant Garamond",serif;color:var(--glow)}
 .psst{font-size:14px!important;color:var(--soft);opacity:.8}
-#cabin{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:fixed;z-index:4;left:47vw;width:14vw;min-width:44px;bottom:0;height:max(44px,calc(100vw * .1));border:0;background:transparent;padding:0;cursor:pointer;display:none}
+#cabin{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:fixed;z-index:4;left:41vw;width:25vw;min-width:64px;bottom:0;height:max(64px,20vw);border:0;background:transparent;padding:0;cursor:pointer;display:none}
 #cabin.show{display:block}
 #note{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:24px;background:rgba(20,8,15,.6);backdrop-filter:blur(3px)}
 #note[hidden]{display:none}
@@ -225,11 +230,13 @@ p{margin:0}
 <path d="M130 40 L118 52 L126 50 L134 56 L142 48Z M300 50 L289 62 L298 59 L306 64 L312 61Z" fill="#f6dde4" opacity=".75"/>
 <path d="M0 150 L60 112 L110 140 L170 104 L240 146 L310 112 L400 150 V190 H0Z" fill="url(#m2)"/>
 <g fill="#170a12"><path d="M36 190 L48 150 L60 190Z M56 190 L66 160 L76 190Z M330 190 L344 146 L358 190Z M350 190 L362 158 L374 190Z M300 190 L310 166 L320 190Z"/></g>
+<g transform="translate(214 190) scale(1.69) translate(-214 -190)">
 <circle cx="214" cy="162" r="26" fill="url(#glow)"/>
 <path d="M196 190 V164 L214 150 L232 164 V190Z" fill="#170a12"/>
 <path d="M192 166 L214 147 L236 166" stroke="#2c1422" stroke-width="3" fill="none"/>
 <rect class="win" x="208" y="168" width="12" height="10" fill="#ffd49a"/>
 <rect x="222" y="152" width="5" height="9" fill="#170a12"/>
+</g>
 </svg>
 </div>
 
@@ -330,6 +337,7 @@ p{margin:0}
  </section>
 </main>
 
+<svg id="nameSky" aria-hidden="true" preserveAspectRatio="xMidYMin meet"></svg>
 <svg id="sagi" aria-hidden="true" viewBox="0 0 400 260" preserveAspectRatio="xMidYMin meet"></svg>
 <div id="shoot" aria-hidden="true"></div>
 <button type="button" id="cabin" aria-label="Cabañita"></button>
@@ -353,6 +361,8 @@ const PHOTO_COUNT = 10;
 // Música: subí la canción al lado de index.html con el nombre cancion.mp3
 // Si no está, suena una melodía de cajita musical.
 const SONG = "cancion.mp3";
+// Nombre que escriben las estrellas al abrir la página
+const STAR_NAME = "VALENTINA";
 const TRIP = new Date(2027,0,15,15,0,0);   // salida: 15/01 a las 15hs
 // Lo que aparece cuando toca "Sí" u "Obvio" al final
 const ACCEPT_MSG = "Menos mal porque tampoco tenias mucha opcion. Nos vemos el 15 a las 15. Te amooo";
@@ -409,6 +419,7 @@ function check() {
 function unlock() {
   startMusic();
   burst();
+  nameStars();
   $("#lock").classList.add("gone");
   $("#story").classList.add("open");
   document.documentElement.classList.add("snap");
@@ -430,6 +441,30 @@ function burst() {
     h.appendChild(el);
   }
   setTimeout(() => h.innerHTML = "", 5000);
+}
+
+// las estrellas escriben su nombre
+function nameStars() {
+  const sky = $("#nameSky"), W = 600, H = 400, TY = 95;
+  const c = document.createElement("canvas"); c.width = W; c.height = 190;
+  const x = c.getContext("2d");
+  let fs = 120;
+  const font = () => `italic 500 ${fs}px "Cormorant Garamond", Georgia, serif`;
+  x.font = font();
+  while (x.measureText(STAR_NAME).width > W - 40 && fs > 40) { fs -= 4; x.font = font(); }
+  x.fillStyle = "#fff"; x.textAlign = "center"; x.textBaseline = "middle";
+  x.fillText(STAR_NAME, W/2, TY);
+  const d = x.getImageData(0, 0, W, 190).data, pts = [];
+  for (let y = 0; y < 190; y += 4) for (let i = 0; i < W; i += 4) if (d[(y*W + i)*4 + 3] > 140) pts.push([i, y]);
+  sky.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  sky.innerHTML = pts.map(([px, py]) => {
+    const tx = Math.random()*W - px, ty = Math.random()*H - py;
+    return `<circle cx="${px}" cy="${py}" r="${(1.3 + Math.random()*1.1).toFixed(2)}" style="--x:${tx.toFixed(0)}px;--y:${ty.toFixed(0)}px;transition-delay:${(Math.random()*.6).toFixed(2)}s"/>`;
+  }).join("");
+  void sky.getBoundingClientRect();
+  setTimeout(() => sky.classList.add("on"), 500);
+  setTimeout(() => sky.classList.add("off"), 7000);
+  setTimeout(() => { sky.innerHTML = ""; sky.className.baseVal = ""; }, 10000);
 }
 
 // photos
@@ -619,6 +654,5 @@ btn.addEventListener("click", () => {
 </script>
 </body>
 </html>
-
 
 
