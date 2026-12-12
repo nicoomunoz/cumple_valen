@@ -156,8 +156,11 @@ p{margin:0}
 @keyframes stamp{from{opacity:0;transform:rotate(-12deg) scale(3)}to{opacity:.9;transform:rotate(-12deg) scale(1)}}
 #nameSky{display:block;width:100%;height:auto;overflow:visible;pointer-events:none}
 #nameSky circle{fill:#ffe2b0;opacity:0;transform:translate(var(--x),var(--y));transition:transform 2.2s cubic-bezier(.2,.7,.2,1),opacity 1.2s ease}
-#nameSky.on circle{opacity:1;transform:none}
-#nameSky.on circle:nth-child(4n){animation:tw 1.8s ease-in-out 3s infinite alternate}
+#nameSky.on circle{opacity:.95;transform:none}
+#nameSky.lit circle{opacity:0;transition:opacity 1.6s ease}
+#nameSky text{font:italic 500 var(--fs) "Cormorant Garamond",Georgia,serif;fill:var(--glow);opacity:0;transition:opacity 1.6s ease}
+#nameSky .halo text{fill:#ffd49a}
+#nameSky.lit text{opacity:1}
 #sagi{position:fixed;left:0;right:0;top:3vh;width:100%;height:25vh;z-index:1;pointer-events:none;opacity:0;transition:opacity 1.2s}
 #sagi.on{opacity:1}
 #sagi line{stroke:var(--glow);stroke-width:.8;stroke-opacity:.7;stroke-dasharray:var(--l);stroke-dashoffset:var(--l)}
@@ -442,27 +445,39 @@ function burst() {
   setTimeout(() => h.innerHTML = "", 5000);
 }
 
-// las estrellas escriben "FELIZ CUMPLEAÑOSSS" y se quedan titilando
+// las estrellas vuelan, arman "FELIZ CUMPLEAÑOSSS" y se funden en el texto dorado
 function nameStars() {
   const sky = $("#nameSky"), W = 600;
   let fs = 130;
-  const c = document.createElement("canvas"), x = c.getContext("2d");
   const font = () => `italic 500 ${fs}px "Cormorant Garamond", Georgia, serif`;
-  x.font = font();
-  while (Math.max(...STAR_LINES.map(l => x.measureText(l).width)) > W - 20 && fs > 40) { fs -= 4; x.font = font(); }
-  const LH = Math.round(fs * 1.05), H = LH * STAR_LINES.length + 20;
-  c.width = W; c.height = H; x.font = font();
-  x.fillStyle = "#fff"; x.textAlign = "center"; x.textBaseline = "middle";
-  STAR_LINES.forEach((l, k) => x.fillText(l, W/2, 10 + LH*k + LH/2));
-  const d = x.getImageData(0, 0, W, H).data, pts = [];
-  for (let y = 0; y < H; y += 4) for (let i = 0; i < W; i += 4) if (d[(y*W + i)*4 + 3] > 140) pts.push([i, y]);
-  sky.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  sky.innerHTML = pts.map(([px, py]) => {
-    const tx = (Math.random()*1.6 - .3)*W - px, ty = (Math.random()*3 - 1.2)*H - py;
-    return `<circle cx="${px}" cy="${py}" r="${(1.4 + Math.random()*1.1).toFixed(2)}" style="--x:${tx.toFixed(0)}px;--y:${ty.toFixed(0)}px;transition-delay:${(Math.random()*.7).toFixed(2)}s"/>`;
-  }).join("");
-  void sky.getBoundingClientRect();
-  setTimeout(() => sky.classList.add("on"), 500);
+  const build = () => {
+    const c = document.createElement("canvas"), x = c.getContext("2d");
+    x.font = font();
+    while (Math.max(...STAR_LINES.map(l => x.measureText(l).width)) > W - 20 && fs > 40) { fs -= 4; x.font = font(); }
+    const LH = Math.round(fs * 1.08), H = LH * STAR_LINES.length + Math.round(fs * .35);
+    const base = k => Math.round(LH*k + fs*.95);
+    c.width = W; c.height = H; x.font = font();
+    x.fillStyle = "#fff"; x.textAlign = "center"; x.textBaseline = "alphabetic";
+    STAR_LINES.forEach((l, k) => x.fillText(l, W/2, base(k)));
+    const d = x.getImageData(0, 0, W, H).data, pts = [];
+    for (let y = 0; y < H; y += 5) for (let i = 0; i < W; i += 5) if (d[(y*W + i)*4 + 3] > 140) pts.push([i, y]);
+    const txt = STAR_LINES.map((l, k) => `<text x="${W/2}" y="${base(k)}" text-anchor="middle">${esc(l)}</text>`).join("");
+    sky.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    sky.style.setProperty("--fs", fs + "px");
+    sky.innerHTML = `<defs><filter id="glowF" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="9"/></filter></defs>`
+      + `<g class="halo" filter="url(#glowF)" opacity=".55">${txt}</g><g>${txt}</g>`
+      + pts.map(([px, py]) => {
+        const tx = (Math.random()*1.6 - .3)*W - px, ty = (Math.random()*3 - 1.2)*H - py;
+        return `<circle cx="${px}" cy="${py}" r="${(1.2 + Math.random()*.9).toFixed(2)}" style="--x:${tx.toFixed(0)}px;--y:${ty.toFixed(0)}px;transition-delay:${(Math.random()*.7).toFixed(2)}s"/>`;
+      }).join("");
+    void sky.getBoundingClientRect();
+    setTimeout(() => sky.classList.add("on"), 300);
+    setTimeout(() => sky.classList.add("lit"), 2700);
+  };
+  // esperar a que cargue la tipografía para que las letras salgan prolijas
+  let done = false; const go = () => { if (!done) { done = true; build(); } };
+  try { document.fonts.load(font()).then(go, go); } catch (e) { go(); }
+  setTimeout(go, 1500);
 }
 
 // photos
