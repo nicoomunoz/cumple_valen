@@ -213,8 +213,15 @@ p{margin:0}
 #fin.on .ft{opacity:1;transform:none}
 #fin .ft b{font:italic 500 clamp(40px,12vw,60px)/1.05 "Cormorant Garamond",serif;color:var(--ink);font-weight:500}
 #fin .ft small{font-size:14px;color:var(--soft);opacity:.8}
-#fin .bts{justify-self:center;margin:6px 0 0;width:170px;background:#fdf7f2;padding:7px 7px 10px;border-radius:2px;box-shadow:0 12px 30px rgba(0,0,0,.6);transform:rotate(-4deg) translateY(10px);opacity:0;transition:opacity 1.4s 3.2s ease,transform 1.4s 3.2s ease;position:relative}
+#fin .btsrow{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:6px}
+#fin .bts{flex:none;margin:0;width:min(150px,40vw);background:#fdf7f2;padding:7px 7px 10px;border-radius:2px;box-shadow:0 12px 30px rgba(0,0,0,.6);transform:rotate(-4deg) translateY(10px);opacity:0;transition:opacity 1.4s 3.2s ease,transform 1.4s 3.2s ease;position:relative}
 #fin.on .bts{opacity:1;transform:rotate(-4deg)}
+#fin .bts.b2{transform:rotate(4deg) translateY(18px);transition-delay:3.9s}
+#fin.on .bts.b2{transform:rotate(4deg) translateY(8px)}
+#fin .bts.gone{display:none}
+#fin .bts.b2 img{aspect-ratio:3/4}
+#fin .bts.b2 figcaption:empty{display:none}
+#fin .bts.b2{padding-bottom:22px}
 #fin .bts img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
 #fin .bts figcaption{margin-top:7px;font:italic 600 14px/1.15 "Cormorant Garamond",serif;color:#4a2638;text-wrap:balance;overflow-wrap:anywhere}
 @keyframes pop{from{opacity:0;transform:rotate(-1.5deg) scale(.85)}}
@@ -350,7 +357,7 @@ p{margin:0}
 <button id="music" aria-label="Pausar música"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
 <audio id="song" loop preload="auto"></audio>
 <div class="hearts" id="hearts"></div>
-<div id="fin" role="dialog" aria-label="Nos vemos" hidden><svg class="fs" aria-hidden="true"></svg><div class="fr" aria-hidden="true"></div><div class="ft"><b id="finText"></b><figure class="bts"><img src="fotos/detras.jpg" alt="Nico y el gatito con la compu"><figcaption id="btsCap"></figcaption></figure><small>tocá para volver</small></div></div>
+<div id="fin" role="dialog" aria-label="Nos vemos" hidden><svg class="fs" aria-hidden="true"></svg><div class="fr" aria-hidden="true"></div><div class="ft"><b id="finText"></b><div class="btsrow"><figure class="bts"><img src="fotos/detras.jpg" alt="Nico y el gatito con la compu"><figcaption id="btsCap"></figcaption></figure><figure class="bts b2"><img src="fotos/detras2.jpg" alt="El gatito con el cartel de feliz cumple" onerror="this.parentNode.classList.add('gone')"><figcaption id="btsCap2"></figcaption></figure></div><small>tocá para volver</small></div></div>
 
 <script>
 {
@@ -375,6 +382,7 @@ const VOUCHER_TITLE = { Merienda: "VALE POR UNA MERIENDA", Cena: "VALE POR UNA C
 // Pantalla final, después de aceptar la cita
 const FINAL_SCREEN = "Nos vemos el 15 a las 15!";
 const BTS_CAPTION = "Nosotros programando tu regalito";   // foto fotos/detras.jpg
+const BTS_CAPTION2 = "";                                   // foto fotos/detras2.jpg (si no está, no aparece)
 const VALE_FECHA = "el domingo 17/01";            // cuándo se canjea
 const VOUCHER_SUB = "Canjeable con Nico para " + VALE_FECHA;
 const VOUCHER_FOOT = "Sacá captura y reclamá tu premio";
@@ -599,6 +607,7 @@ const fin = $("#fin");
 function showFin() {
   $("#finText").textContent = FINAL_SCREEN;
   $("#btsCap").textContent = BTS_CAPTION;
+  $("#btsCap2").textContent = BTS_CAPTION2;
   fin.querySelector(".fs").innerHTML = $("#stars").innerHTML;
   fin.querySelector(".fr").innerHTML = document.querySelector(".range").innerHTML;
   fin.hidden = false; void fin.offsetWidth; fin.classList.add("on");
@@ -667,5 +676,6 @@ btn.addEventListener("click", () => {
 </script>
 </body>
 </html>
+
 
 
