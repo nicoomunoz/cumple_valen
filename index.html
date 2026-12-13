@@ -437,7 +437,8 @@ function unlock() {
   document.documentElement.classList.add("snap");
   $("#music").classList.add("show");
   cabin.classList.add("show");
-  window.scrollTo(0,0);
+  const top = () => { document.documentElement.scrollTop = 0; document.body.scrollTop = 0; window.scrollTo(0,0); };
+  top(); requestAnimationFrame(top); setTimeout(top, 50); setTimeout(top, 300);
   setTimeout(() => $("#lock").remove(), 1000);
   observe();
 }
