@@ -361,6 +361,8 @@ p{margin:0}
 
 <script>
 {
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+window.addEventListener("pageshow", e => { if (e.persisted) location.reload(); window.scrollTo(0,0); });
 /* ======== EDITÁ ACÁ ======== */
 const PIN = "1501";            // código de 4 números
 const HINTS = ["tenés que leer bien atenta para descubrirlo!"];
